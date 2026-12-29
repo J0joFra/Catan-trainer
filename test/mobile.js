@@ -116,7 +116,7 @@ function step() {
         const hb = await p.$('#p-ma [data-a=hint]:not(:disabled)'); if (hb) { await hb.click(); await fit(p, tag + ' aiuto'); if (n === 12 || n === 18) await shot(p, tag + '-aiuto'); }
       }
     }
-    if (r !== 'over') errs.push(tag + ' non finita');
+    if (r !== 'over') errs.push(tag + ' non finita, ultimo ' + r + ', pannello ' + await p.evaluate(() => document.querySelector('#ov').hidden ? 'chiuso' : document.querySelector('#sh').innerText.slice(0, 40)));
     if (await p.isVisible('#ov')) await X(p);
     if (await p.isVisible('#ov')) errs.push(tag + ' pannello bloccato');
     await p.click('#p-ma [data-a=res]'); await p.waitForTimeout(300); await fit(p, tag + ' risultato'); await shot(p, tag + '-fine'); await X(p);

@@ -1,5 +1,5 @@
 // Prima la rete (versione sempre aggiornata), poi la copia locale: l'app funziona anche senza connessione.
-const V='catan-9cc5ec13',F=["index.html", "app.js", "engine.js", "gen.js", "boards.js", "data.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const V='catan-fc6db42c',F=["index.html", "app.js", "engine.js", "gen.js", "boards.js", "data.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(['./',...F])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('catan-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const font=/fonts\.(googleapis|gstatic)\.com$/.test(new URL(e.request.url).hostname);
