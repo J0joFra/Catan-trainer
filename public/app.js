@@ -60,6 +60,7 @@ function board(svg,G,o={}){
   (o.te||[]).forEach(i=>{const a=V[T.e[i].a],b=V[T.e[i].b];h+=tg('e',i,(a.x+b.x)/2,(a.y+b.y)/2,'Strada '+i,44,14)});
   (o.tv||[]).forEach(i=>h+=G.vo[i]>=0?`<g class="tg" data-k="v" data-i="${i}" tabindex="0" role="button" aria-label="Città su ${vdesc(G,i)}" transform="translate(${V[i].x*U} ${V[i].y*U})"><circle class="hit" r="48"/><circle r="36" fill="none" stroke="#fff" stroke-width="6"/></g>`:tg('v',i,V[i].x,V[i].y,'Incrocio: '+vdesc(G,i),48,13));
   for(const e of o.path||[]){const a=V[T.e[e].a],b=V[T.e[e].b];h+=`<path d="M${a.x*U} ${a.y*U}L${b.x*U} ${b.y*U}" stroke="#ffe04d" stroke-width="8" stroke-linecap="round" pointer-events="none"/>`}
+  for(const m of o.em||[]){const a=V[T.e[m.e].a],b=V[T.e[m.e].b],x=(a.x+b.x)/2*U,y=(a.y+b.y)/2*U;h+=`<g pointer-events="none"><path d="M${a.x*U} ${a.y*U}L${b.x*U} ${b.y*U}" stroke="#14110f" stroke-width="13" stroke-linecap="round"/><path d="M${a.x*U} ${a.y*U}L${b.x*U} ${b.y*U}" stroke="${m.c}" stroke-width="7" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="25" fill="${m.c}" stroke="#14110f" stroke-width="4"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-weight="800" fill="#10242e">${m.l}</text></g>`}
   for(const m of o.hm||[])h+=`<g ${m.k?`class="tg" data-k="h" data-i="${m.h}" tabindex="0" role="button" aria-label="${m.l}: ${TN[G.hex[m.h].t]} ${G.hex[m.h].n}"`:''} transform="translate(${T.h[m.h].x*U} ${T.h[m.h].y*U+58})"><circle class="hit" r="60" cy="-40"/><circle r="24" fill="${m.c}" stroke="#14110f" stroke-width="4"/><text y="9" text-anchor="middle" font-size="27" font-weight="800" fill="#10242e">${m.l}</text></g>`;
   for(const m of o.marks||[])h+=`<g ${m.k?`class="tg" data-k="v" data-i="${m.v}" tabindex="0" role="button" aria-label="${m.l}: ${vdesc(G,m.v)}"`:'pointer-events="none"'} transform="translate(${V[m.v].x*U} ${V[m.v].y*U})">${m.ring?`<circle r="38" fill="none" stroke="#14110f" stroke-width="13"/><circle r="38" fill="none" stroke="${m.c}" stroke-width="7"/>`:`<circle r="27" fill="${m.c}" stroke="#14110f" stroke-width="4"/>`}${m.l?`<g transform="translate(0 ${m.ring?-48:0})">${m.ring?`<rect x="-30" y="-17" width="60" height="30" rx="8" fill="${m.c}" stroke="#14110f" stroke-width="3"/>`:''}<text y="${m.ring?6:10}" text-anchor="middle" font-size="${m.ring?21:29}" font-weight="800" fill="#10242e">${m.l}</text></g>`:''}</g>`;
   svg.setAttribute('viewBox','-548 -500 1096 1000');svg.setAttribute('font-family',"'Alegreya Sans',sans-serif");svg.innerHTML=h;
@@ -76,8 +77,10 @@ const bt=(a,t,x='',c='',d=0)=>`<button data-a="${a}" data-x="${x}" class="${c}" 
 const act=(a,i,t,x='',c='',d=0,n=0)=>bt(a,ic(i)+t+(n?`<sup>${n}</sup>`:''),x,'act '+c,d);
 let shk=null,shRe=null;
 // foglio dal basso: f() restituisce [titolo, html]; h gestisce i tocchi
-function sheetOn(k,f,h){shk=k;shRe=()=>{const [t,b]=f(),y=$('sh').scrollTop;$('sh').innerHTML=`<header><h2>${t}</h2><button data-a="x" aria-label="Chiudi">×</button></header>${b}`;$('sh').scrollTop=y};$('ov').hidden=false;$('sh').scrollTop=0;shRe();acts($('ov'),(a,x)=>a==='x'?sheetOff():h?.(a,x))}
-function sheetOff(){if(!shk)return;shk=null;$('ov').hidden=true;if(tab==='piazzamento'&&A){A.show=null;drawA()}}
+// questi pannelli lasciano visibile il tabellone, che si restringe sopra
+const SPLIT=['valA','valM','whyL','whyB'];
+function sheetOn(k,f,h){shk=k;$('app').classList.toggle('split',SPLIT.includes(k));shRe=()=>{const [t,b]=f(),y=$('sh').scrollTop;$('sh').innerHTML=`<header><h2>${t}</h2><button data-a="x" aria-label="Chiudi">×</button></header>${b}`;$('sh').scrollTop=y};$('ov').hidden=false;$('sh').scrollTop=0;shRe();acts($('ov'),(a,x)=>a==='x'?sheetOff():h?.(a,x))}
+function sheetOff(){if(!shk)return;const was=shk;shk=null;$('ov').hidden=true;$('app').classList.remove('split');if(was==='valM'&&M)drawM();if(tab==='piazzamento'&&A){A.show=null;drawA()}}
 addEventListener('keydown',e=>{if(e.key==='Escape')sheetOff()});
 const NAV=[['piano','oggi','Oggi',['piano']],['piazzamento','piazza','Piazza',['piazzamento','lampo']],['partita','gioca','Gioca',['partita']],['tabellone','casi','Casi',['tabellone','casi']],['strategie','guida','Guida',['strategie']]];
 const seg=(el,l,extra='')=>{$(el).innerHTML=`<div class="seg">${l.map(([h,t])=>`<button data-a="tab" data-x="${h}" class="${tab===h?'on':''}">${t}</button>`).join('')}</div>${extra}`};
@@ -254,14 +257,15 @@ function whyL(){const o=L.a===L.best?L.q.filter(x=>x.v!==L.best).sort((x,y)=>y.s
   sheetOn('whyL',()=>[`Perché ${n(L.best)} batte ${n(o)}`,cmp(L.G,[],L.best,o)+L.q.map((x,i)=>{const p=C.prodOf(L.G,x.v);return`<p><b>${'ABCD'[i]}</b> · ${SC(L.r,x.s)}/100 · ${chips(p)}</p>`}).join('')])}
 
 // ================= valutazione delle mosse in partita =================
-function judge(a){const G=M.G,me=G.P[0],t=a.k==='end'?'Fine turno.':a.k==='swap'?`Dai ${list(a.g)} al ${PN[a.q]} per ${list(a.w)}.`:tell(a),R=(lv,b,w,html)=>({n:M.myT+1,lv,me:t,best:lv==='ok'?'':b,why:w,html});
-  if(G.phase==='setup'){if(a.k==='sett'){const r=C.rank(G,0),q=r.findIndex(x=>x.v===a.v),s=SC(r,r[q].s);return R(q?s>=80?'good':'bad':'ok','Colonia su '+vdesc(G,r[0].v)+'.','',cmp(G,C.owned(G,0),r[0].v,q?a.v:r[1].v))}
-    const c=roadCmp(G,G.last,a.e);return R(c.lv,c.e!==undefined?tell({k:'road',e:c.e}):'',c.why)}
+const posOf=z=>z.v!==undefined?{v:z.v}:z.e!==undefined?{e:z.e}:z.h>=0?{h:z.h}:null;
+function judge(a){let bp=null;const G=M.G,me=G.P[0],t=a.k==='end'?'Fine turno.':a.k==='swap'?`Dai ${list(a.g)} al ${PN[a.q]} per ${list(a.w)}.`:tell(a),R=(lv,b,w,html)=>({n:M.myT+1,lv,at:posOf(a),to:lv==='ok'?null:bp,me:t,best:lv==='ok'?'':b,why:w,html});
+  if(G.phase==='setup'){if(a.k==='sett'){const r=C.rank(G,0),q=r.findIndex(x=>x.v===a.v),s=SC(r,r[q].s);bp={v:r[0].v};return R(q?s>=80?'good':'bad':'ok','Colonia su '+vdesc(G,r[0].v)+'.','',cmp(G,C.owned(G,0),r[0].v,q?a.v:r[1].v))}
+    const c=roadCmp(G,G.last,a.e);if(c.e!==undefined)bp={e:c.e};return R(c.lv,c.e!==undefined?tell({k:'road',e:c.e}):'',c.why)}
   if(a.k==='roll'){const b=think(0);return b.k==='kn'?{...R('bad',tell(b),reason(b)),me:'Dadi tirati subito.'}:null}
-  if(a.k==='rob'||a.k==='kn'){const r=G.hex.map((_,i)=>i).filter(i=>i!==G.rob).map(i=>C.robScore(G,0,i)).sort((x,y)=>y.s-x.s),m=r.find(x=>x.h===a.h),b={k:'rob',h:r[0].h,q:r[0].q};return R(m.s>=r[0].s-1e-9?'ok':m.s>=r[0].s*.75?'good':'bad',tell(b),reason(b))}
+  if(a.k==='rob'||a.k==='kn'){const r=G.hex.map((_,i)=>i).filter(i=>i!==G.rob).map(i=>C.robScore(G,0,i)).sort((x,y)=>y.s-x.s),m=r.find(x=>x.h===a.h),b={k:'rob',h:r[0].h,q:r[0].q};bp={h:r[0].h};return R(m.s>=r[0].s-1e-9?'ok':m.s>=r[0].s*.75?'good':'bad',tell(b),reason(b))}
   const hs=h=>C.handScore(G,0,h);
   if(a.k==='disc'){const d=C.bestDisc(G,0),x=hs(C.addC(me.res,a.d,-1)),y=hs(C.addC(me.res,d,-1));return R(x>=y*.995?'ok':x>=y*.93?'good':'bad',tell({k:'disc',d}),reason({k:'disc'}))}
-  const b=think(a.k==='bank'||a.k==='swap'?0:3),same=b.k===a.k&&b.v===a.v&&b.e===a.e;
+  const b=think(a.k==='bank'||a.k==='swap'?0:3),same=b.k===a.k&&b.v===a.v&&b.e===a.e;bp=posOf(b);
   if(a.k==='end')return R(same?'ok':'bad',tell(b),reason(b));
   if(a.k==='bank'||a.k==='swap'){const af=z=>z.k==='bank'?C.addC(C.addC(me.res,[0,1,2,3,4].map(i=>i===z.g?C.rates(G,0)[i]:0),-1),[0,1,2,3,4].map(i=>+(i===z.w))):C.addC(C.addC(me.res,z.g,-1),z.w),x=hs(af(a)),y=b.k==='bank'||b.k==='swap'?hs(af(b)):0,z=hs(me.res);
     return R(x>=y*.98&&x>z*1.01?'ok':x>z*1.01?'good':'bad',tell(b),x>z*1.01&&x>=y*.98?'ti avvicina al prossimo obiettivo':reason(b))}
@@ -271,9 +275,10 @@ function judge(a){const G=M.G,me=G.P[0],t=a.k==='end'?'Fine turno.':a.k==='swap'
   return same||r>=.97?R('ok','',own):R(both||r>=.8?'good':'bad',tell(b),reason(b))}
 function judgeOffer(f,yes){const G=M.G,q=G.cur,ok=C.accepts(G,0,q,f.g,f.w),L=C.vp(G,q,false)>=8;return{n:M.myT,lv:ok===yes?'ok':'bad',me:(yes?'Accettato':'Rifiutato')+`: ${list(f.g)} per ${list(f.w)} dal ${PN[q]}.`,best:ok===yes?'':ok?'Accettare.':'Rifiutare.',why:ok?'quella carta ti avvicina al prossimo obiettivo':L?`il ${PN[q]} è a ${C.vp(G,q,false)} punti, non va aiutato`:'non ti avvicina al tuo obiettivo'}}
 const cap=s=>s.replace(/^./,c=>c.toUpperCase());
-const rv=r=>`<h3 class="${LV[r.lv][1]}">${LV[r.lv][0]}</h3><p><b>Tu:</b> ${r.me}</p>${r.best?`<p><b>Meglio:</b> ${r.best}</p>`:''}${r.html?r.html:r.why?`<p><b>Perché:</b> ${r.why.replace(/\.$/,'')}.</p>`:''}`;
-function valM(){sheetOn('valM',()=>{const l=M.rev||[];if(!l.length)return['Valuta','<p>Fai una mossa, poi torna qui: ti dico se era la migliore e perché.</p>'];const b=l.filter(x=>x.lv==='ok').length;
-  return['Valuta',`<p class="mut sm">${b} mosse migliori su ${l.length}</p>${rv(l[l.length-1])}${l.length>1?`<h3 style="margin-top:14px">Mosse precedenti</h3>${l.slice(0,-1).reverse().slice(0,40).map(r=>`<details><summary><span class="${LV[r.lv][1]}">${{ok:'✓',good:'~',bad:'✗'}[r.lv]}&nbsp;</span>${r.me}</summary>${rv(r)}</details>`).join('')}`:''}<p class="mut sm">Giudizio del computer: buon riferimento, non una certezza.</p>`]})}
+const dot=(c,l)=>`<b class="dt" style="background:${c}">${l}</b>`;
+const rv=r=>`<h3 class="${LV[r.lv][1]}">${LV[r.lv][0]}</h3><p>${r.at?dot('#fff','Tu')+' ':'<b>Tu:</b> '}${r.me}</p>${r.best?`<p>${r.to?dot('#ffe04d','★')+' ':''}<b>Meglio:</b> ${r.best}</p>`:''}${r.html?r.html:r.why?`<p><b>Perché:</b> ${r.why.replace(/\.$/,'')}.</p>`:''}`;
+function valM(){M.rs=null;sheetOn('valM',()=>{const l=M.rev||[];if(!l.length)return['Valuta','<p>Fai una mossa, poi torna qui: ti dico se era la migliore e perché.</p>'];const b=l.filter(x=>x.lv==='ok').length;
+  return['Valuta',`<p class="mut sm">${b} mosse migliori su ${l.length}</p>${rv(l[l.length-1])}${l.length>1?`<h3 style="margin-top:14px">Mosse precedenti</h3>${l.slice(0,-1).reverse().slice(0,40).map((r,i)=>`<details><summary data-a="rv" data-x="${l.length-2-i}"><span class="${LV[r.lv][1]}">${{ok:'✓',good:'~',bad:'✗'}[r.lv]}&nbsp;</span>${r.me}</summary>${rv(r)}</details>`).join('')}`:''}<p class="mut sm">Giudizio del computer: buon riferimento, non una certezza.</p>`]},(a,x)=>{if(a==='rv'){M.rs=+x;drawM()}});drawM()}
 
 // ================= partita: schermo =================
 function drawM(){const G=M.G,me=G.P[0],end=M.fin||G.phase==='over',my=C.actor(G)===0&&!end,ph=G.phase,o={glow:ph==='setup'?0:M.glow,marks:[]},main=my&&ph==='main'&&!M.off;
@@ -284,6 +289,7 @@ function drawM(){const G=M.G,me=G.P[0],end=M.fin||G.phase==='over',my=C.actor(G)
   if(M.hint&&M.hm?.v!==undefined)o.marks.push({v:M.hm.v,c:'#ffe04d',ring:1,l:'qui'});
   if(M.hint&&M.hm?.e!==undefined)o.te=[M.hm.e];
   o.on=(k,i)=>{if(k==='h'){const vs=C.victims(G,i,0),kk=ph==='rob'?'rob':'kn';if(vs.length>1){M.rq={h:i,vs,k:kk};drawM()}else mine({k:kk,h:i,q:vs.length?vs[0]:-1})}else if(k==='e'){if((ph==='setup'&&G.last>=0)||G.free>0||(main&&has(me.res,COST.road)&&C.legal(G,0,'road').includes(i)))mine({k:'road',e:i})}else mine({k:ph!=='setup'&&G.vo[i]===0?'city':'sett',v:i})};
+  if(shk==='valM'){const r=M.rev[M.rs??M.rev.length-1],put=(p,c,l)=>{if(!p)return;if(p.v!==undefined)o.marks.push({v:p.v,c,l,ring:1});else if(p.e!==undefined)o.em.push({e:p.e,c,l});else o.hm.push({h:p.h,c,l})};o.te=o.tv=o.th=null;o.marks=[];o.em=[];o.hm=[];if(r){put(r.at,'#fff','Tu');put(r.to,'#ffe04d','★')}}
   board($('b-ma'),G,o);
   $('t-ma').innerHTML=bt('exit',ic('menu').replace('<svg','<svg style="width:22px;height:22px;display:block"'),'','')+`<div class="pls">${[0,1,2,3].map(p=>`<button data-a="info" class="${G.cur===p&&!end?'cur':''}" aria-label="${PN[p]}: ${C.vp(G,p,p===0||end)} punti"><i style="background:${PC[p]}"></i><b>${C.vp(G,p,p===0||end)}</b><small>${sum(G.P[p].res)} carte</small></button>`).join('')}</div>`;
   const can=k=>main&&G.free===0&&has(me.res,COST[k])&&(k==='dev'?G.deck.length:C.legal(G,0,k).length),n=sum(me.res),half=Math.floor(n/2),turns=M.frag&&M.frag.left&&!end?` · ${pl(M.frag.left,'turno','turni')}`:'';
