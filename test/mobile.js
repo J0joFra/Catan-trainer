@@ -10,6 +10,7 @@ function step() {
   const any = a => a[Math.floor(Math.random() * a.length)];
   if (q('res').length) return 'over';
   if (q('yes').length) { cl(any([q('yes')[0], q('no')[0]])); return 'offer'; }
+  if (el('#sh [data-a=go]')) { cl(el('#sh [data-a=go]')); el('#sh').innerHTML = ''; return 'pausa'; }
   const m = el('#p-ma .msg').innerText;
   if (/^Tocca al /.test(m)) return 'wait';
   if (q('steal').length) { cl(any(q('steal'))); return 'steal'; }
@@ -84,7 +85,7 @@ function step() {
         await fit(p, tag + ' piazza'); if (!s && !i) { await p.click('#p-pl [data-a=val]'); await fit(p, 'val'); await shot(p, tag + '-val'); await X(p); }
         await (await p.$('#b-pl .tg[data-k=e]')).press('Enter');
       }
-      await fit(p, tag + ' esito'); if (!s) { await shot(p, tag + '-esito'); await p.click('#p-pl [data-a=val]'); await p.click('#sh [data-a=pk][data-x="0"]'); await X(p); await p.click('#p-pl [data-a=sim]'); await p.waitForTimeout(400); await X(p); }
+      await fit(p, tag + ' esito'); if (!s) { await shot(p, tag + '-esito'); await p.click('#p-pl [data-a=val]'); await p.click('#sh [data-a=pk][data-x="0"]'); await p.click('#sh [data-a=film]'); await fit(p, 'film'); await p.click('#t-fi [data-a=fx]'); await X(p); await p.click('#p-pl [data-a=sim]'); await p.waitForTimeout(400); await X(p); }
       await p.click('#p-pl [data-a=new]');
     }
     if (!/Serie finita/.test(await p.innerText('#sh'))) errs.push('serie');
@@ -103,7 +104,7 @@ function step() {
 
   const match = async (w, h, sel, tag) => {
     const p = await page(w, h, 'partita');
-    await p.click(sel); await p.click('#t-ma [data-a=exit]'); await p.click('#sh [data-a=fast]'); await X(p);
+    await p.click(sel); await p.click('#t-ma [data-a=exit]'); await p.click('#sh [data-a=fast]'); await p.click('#sh [data-a=fast]'); await X(p);
     const t0 = Date.now(); let n = 0, r;
     while (Date.now() - t0 < 50000) {
       r = await p.evaluate(step); K[r] = (K[r] || 0) + 1;

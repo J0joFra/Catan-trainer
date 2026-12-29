@@ -27,7 +27,7 @@ nav a[aria-current]{color:var(--rt)}
 .top{display:flex;gap:7px;align-items:center;padding:8px 10px 2px;color:#fff}
 .seg{display:flex;flex:1;background:#0003;border-radius:12px;padding:3px}.seg button{flex:1;border:0;background:none;color:#fff;min-height:40px;border-radius:9px;padding:4px}.seg .on{background:#fff;color:#10242e}
 .top>button{background:#0003;border-color:transparent;color:#fff}
-.bd{flex:1;min-height:0;display:flex}.bd svg{width:100%;height:100%;display:block}
+.bd{position:relative;flex:1;min-height:0;display:flex}.bd svg{width:100%;height:100%;display:block}
 .dock{background:var(--bg);border-radius:20px 20px 0 0;padding:12px 12px 10px;display:grid;gap:9px;max-height:56%;overflow:auto}
 .scroll{display:flex;flex-direction:column;height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
 .row{display:flex;gap:7px;align-items:center}.row>button{flex:1}.sp{justify-content:space-between}
@@ -58,7 +58,40 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:right;
 .nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px}.nums div{background:var(--soft);border-radius:12px;padding:9px 4px;font-size:14px}.nums b{display:block;font:800 25px/1.05 Alegreya,serif}
 label.ck{display:flex;gap:10px;align-items:center;min-height:44px;line-height:1.2}label.ck input{width:21px;height:21px;flex:none;accent-color:var(--red)}
 .hit{cursor:pointer;fill:transparent}.tg:focus{outline:none}.tg:focus-visible .dot{fill:var(--gold)}
-.split nav,.split .dock{display:none}.split #ov{position:static;flex:0 0 auto;max-height:46%}.split #ov>i{display:none}.split #sh{max-height:none;border-radius:20px 20px 0 0;padding-top:8px}.split #sh header{top:-8px;padding:4px 0}
+/* partita in stile gioco */
+.game .dock{--soft:#ffffff1c;--mut:#bcd6df;--line:#ffffff30;--ink:#fff;background:linear-gradient(#0d4860,#072736);color:#fff;border-top:3px solid var(--gold);max-height:62%}
+.game .dock button{background:#fff;color:#10242e;border:0;box-shadow:0 4px 0 #00000059}.game .dock button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #00000059}
+.game .dock button:disabled{background:#ffffff1c;color:#fff;box-shadow:none;opacity:.6}.game .dock button.go:not(:disabled){background:var(--gold);color:#10242e}
+.game .dock .can{outline:3px solid var(--gold);outline-offset:-3px}.game .dock button.on{background:var(--gold)}
+.game .dock .st button{background:none;color:#fff;box-shadow:none}.game .msg{font-size:18px}.game .act{min-height:52px}
+.cst{display:flex;gap:2px;height:8px}.cst i{width:8px;height:8px;border-radius:2px;border:1px solid #0007}
+.hc>div{position:relative;display:grid;justify-items:center}.hc svg{width:44px;height:53px;filter:drop-shadow(0 2px 2px #0007)}.hc .pi svg{filter:drop-shadow(3px -3px 0 #ffffffb0) drop-shadow(0 2px 2px #0007)}.hc .z{opacity:.34}
+.hc b{position:absolute;bottom:-3px;right:calc(50% - 30px);min-width:25px;height:25px;border-radius:13px;background:#fff;color:#10242e;border:2px solid #10242e;font-size:17px;line-height:21px;text-align:center}
+.hc em{position:absolute;top:-6px;font:800 19px/1 'Alegreya Sans';color:#10242e;background:var(--gold);border-radius:10px;padding:3px 7px}
+.dcs{position:absolute;left:8px;bottom:8px;display:flex;gap:5px;pointer-events:none}.dcs svg{width:40px;height:40px;filter:drop-shadow(0 3px 2px #0006)}
+.ev{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3;padding:8px}
+.evb{background:#072736f2;color:#fff;border:3px solid var(--gold);border-radius:18px;padding:12px 16px;display:grid;gap:8px;justify-items:center;font-size:17px;font-weight:700;max-width:100%;box-shadow:0 8px 24px #0007}
+.evr{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}.dc svg{width:68px;height:68px}.tot{font:800 50px/1 Alegreya,serif;color:var(--gold);padding:0 6px}.tot.sv{color:#ff9d8c}.pc{width:38px;height:38px}
+.av{display:inline-block;border-radius:9px;border:2px solid #14110f;padding:1px 8px;font-size:15px;font-weight:800;line-height:1.35}
+.cds{display:inline-flex}.cds svg{width:36px;height:44px;flex:none}.cds svg+svg{margin-left:-18px}.evr .ic,.offer>.ic{width:30px;height:30px;flex:none;color:var(--gold)}
+.offer{display:flex;align-items:center;justify-content:center;gap:16px}.offer>div{display:grid;justify-items:center;gap:3px}.offer small{font-size:14px;font-weight:700}.offer .cds svg{width:44px;height:53px}
+.offer.big>div{flex:1}.offer.big>.ic{color:var(--rt)}.slot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;min-height:70px;width:100%;border:2px dashed var(--mut);border-radius:14px;padding:6px;text-align:center}.slot button{border:0;background:none;padding:0;min-width:40px}.slot svg{width:40px;height:48px;display:block}
+.tcs{margin:6px 0 12px}.tc{position:relative;display:grid;justify-items:center;gap:2px;padding:5px 1px}.tc svg{width:40px;height:48px}.tc b{position:absolute;top:2px;right:calc(50% - 28px);min-width:24px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:16px;line-height:24px}.tc small{font-size:13px;font-weight:500;white-space:nowrap}.an button{min-height:52px}
+.li .task{display:grid}.cap.end{min-height:0}
+.fb{margin:8px 0;width:100%;border-color:var(--rt);color:var(--rt)}.fb .row{justify-content:center}.fb .ic{width:20px;height:20px}
+#film{position:absolute;inset:0;z-index:12;background:var(--sea);padding-top:env(safe-area-inset-top,0px)}#film .ic{width:22px;height:22px;display:block;margin:auto}#film .evr .ic{width:30px;height:30px;margin:0}.top .bk{padding:8px 12px}
+.pts{display:flex;justify-content:space-between}.pts span{display:inline-flex;gap:5px;align-items:center}.pts>span>b{font:800 21px/1 Alegreya,serif}
+.cap{min-height:66px;display:grid;align-content:center;gap:4px}.cap p{margin:0;font-size:17px;line-height:1.25}.tk{display:flex;gap:4px}.tk i{font:800 15px/24px 'Alegreya Sans';width:26px;height:26px;border-radius:50%;background:#fffaf0;color:#14110f;text-align:center;border:1px solid #14110f}.tk .r{color:#c22c1b}
+.gok{color:#8be0a6;font-weight:800}.gno{color:#ffb3a5;font-weight:800}.pg{height:5px;border-radius:3px;background:#ffffff2b}.pg i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+#fi-n .bar b{background:#7fc4dc}#fi-n .bar.r b{background:var(--gold)}#fi-n table{font-size:15px}#fi-n td,#fi-n th{padding:3px}#fi-n p{margin:2px 0}
+@media(prefers-reduced-motion:no-preference){
+ .evb{animation:pop .22s ease-out}.evb .dc svg{animation:roll .6s cubic-bezier(.2,.8,.3,1.2)}.evb .dc svg:nth-child(2){animation-duration:.75s}.evb .deal .cds{animation:sl .5s ease-out}.evb .deal .ic+.cds{animation-name:sr}
+ .up svg{animation:hop .5s ease-out}.hc em{animation:gone 2.2s forwards}.pul{animation:pul 1.3s infinite}.fx{animation:fx .9s ease-out 2 forwards}.gl{animation:gl .8s ease-in-out 3}.game .tg .dot{animation:gl 1.1s ease-in-out infinite}
+}
+@media(prefers-reduced-motion:reduce){.fx{opacity:0}}
+@keyframes pop{from{transform:scale(.7);opacity:0}}@keyframes roll{from{transform:translate(-90px,-70px) rotate(-540deg) scale(.6)}}@keyframes sl{from{transform:translateX(70px)}}@keyframes sr{from{transform:translateX(-70px)}}
+@keyframes hop{40%{transform:translateY(-10px)}}@keyframes gone{70%{opacity:1;transform:none}to{opacity:0;transform:translateY(-12px)}}@keyframes pul{50%{box-shadow:0 4px 0 #00000059,0 0 0 6px #f2c53d66}}@keyframes fx{from{transform:scale(.4);opacity:1}to{transform:scale(1.7);opacity:0}}@keyframes gl{50%{opacity:.45}}
+.split nav,.split main .dock{display:none}.split #ov{position:static;flex:0 0 auto;max-height:46%}.split #ov>i{display:none}.split #sh{max-height:none;border-radius:20px 20px 0 0;padding-top:8px}.split #sh header{top:-8px;padding:4px 0}
 .dt{display:inline-block;min-width:28px;padding:0 6px;border-radius:14px;border:2px solid #14110f;color:#10242e;text-align:center;font-size:14px;line-height:22px}
 @media(max-height:620px){.dock{padding:8px 10px 7px;gap:6px}.act{min-height:46px}.top{padding-top:4px}nav a{min-height:48px}}
 </style></head><body><div id="app">
@@ -66,12 +99,13 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px;line-height:1.
 <section id="s-piano" class="scroll"></section>
 <section id="s-piazzamento" class="scr" hidden><div class="top" id="t-pl"></div><div id="o-pl"></div><div class="bd"><svg id="b-pl"></svg></div><div class="dock" id="p-pl"></div></section>
 <section id="s-lampo" class="scr" hidden><div class="top" id="t-la"></div><div class="bd"><svg id="b-la"></svg></div><div class="dock" id="p-la"></div></section>
-<section id="s-partita" hidden><div id="m-menu" class="scroll"></div><div id="m-play" class="scr" style="height:100%"><div class="top" id="t-ma"></div><div class="bd"><svg id="b-ma"></svg></div><div class="dock" id="p-ma"></div></div></section>
+<section id="s-partita" hidden><div id="m-menu" class="scroll"></div><div id="m-play" class="scr game" style="height:100%"><div class="top" id="t-ma"></div><div class="bd"><svg id="b-ma"></svg><div id="dc-ma" class="dcs"></div><div id="ev-ma" class="ev" aria-live="polite"></div></div><div class="dock" id="p-ma"></div></div></section>
 <section id="s-tabellone" class="scr" hidden><div class="top" id="t-ta"></div><div class="bd"><svg id="b-ta"></svg></div><div class="dock" id="p-ta"></div></section>
 <section id="s-casi" class="scroll" hidden><div class="top" id="t-ca"></div><div id="p-ca" style="padding:14px 14px 24px"></div></section>
 <section id="s-strategie" class="scroll" hidden></section>
 </main>
 <nav id="nav" aria-label="Sezioni"></nav>
+<div id="film" class="scr game" hidden><div class="top" id="t-fi"></div><div class="bd"><svg id="b-fi"></svg><div id="ev-fi" class="ev"></div></div><div class="dock" id="p-fi"></div></div>
 <div id="ov" hidden><i data-a="x"></i><div id="sh" role="dialog" aria-modal="true"></div></div>
 </div>
 <script src="engine.js"></script><script src="gen.js"></script><script src="boards.js"></script><script src="data.js"></script><script src="app.js"></script>
